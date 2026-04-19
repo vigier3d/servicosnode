@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Node</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #0f172a;
+    color: white;
+    text-align: center;
+}
+
+h1 {
+    padding: 15px;
+}
+
+.card {
+    background: #1e293b;
+    margin: 15px;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+canvas {
+    max-width: 90%;
+}
+</style>
+</head>
+
+<body>
+
+<h1>?? Dashboard Inteligente</h1>
+
+<div class="card">
+    <h2>?? Dólar</h2>
+    <div id="dolar">Carregando...</div>
+</div>
+
+<div class="card">
+    <h2>?? Clima Atual</h2>
+    <div id="clima">Carregando...</div>
+</div>
+
+<div class="card">
+    <h2>?? Previsão de Temperatura</h2>
+    <canvas id="grafico"></canvas>
+</div>
+
+<script>
+// DÓLAR
+async function carregarDolar() {
+    const res = await fetch("/api/dolar");
+    const data = await res.json();
+
+    document.getElementById("dolar").innerHTML =
+        `R$ ${parseFloat(data.bid).toFixed(2)}`;
+}
+
+// CLIMA + GRÁFICO
+async function carregarClima() {
+    const res = await fetch("/api/clima");
+    const data = await res.json();
+
+    document.getElementById("clima").innerHTML =
+        `${data.current_weather.temperature}°C`;
+
+    // gráfico
+    const horas = data.hourly.time.slice(0, 12);
+    const temp = data.hourly.temperature_2m.slice(0, 12);
+
+    const ctx = document.getElementById("grafico");
+
+    new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: horas,
+            datasets: [{
+                label: "Temperatura °C",
+                data: temp
+            }]
+        }
+    });
+}
+
+carregarDolar();
+carregarClima();
+</script>
+
+</body>
+</html>
